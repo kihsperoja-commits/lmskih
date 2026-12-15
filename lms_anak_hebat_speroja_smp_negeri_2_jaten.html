@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LMS ANAK HEBAT SPEROJA – SMP Negeri 2 Jaten</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // =========================================================================
+    // 1. KONFIGURASI & DATA MASTER (SESUAI PRD SPEROJA)
+    // =========================================================================
+    const PROGRAM_DATES = [
+      { day: 1, date: "2026-12-21", label: "Senin, 21 Des 2026", challenge: "Membuat kesepakatan pembiasaan keluarga" },
+      { day: 2, date: "2026-12-22", label: "Selasa, 22 Des 2026", challenge: "Membantu orang tua" },
+      { day: 3, date: "2026-12-23", label: "Rabu, 23 Des 2026", challenge: "Olahraga bersama" },
+      { day: 4, date: "2026-12-24", label: "Kamis, 24 Des 2026", challenge: "Menyiapkan makanan sehat" },
+      { day: 5, date: "2026-12-25", label: "Jumat, 25 Des 2026", challenge: "Membaca buku" },
+      { day: 6, date: "2026-12-26", label: "Sabtu, 26 Des 2026", challenge: "Melatih kemandirian" },
+      { day: 7, date: "2026-12-27", label: "Minggu, 27 Des 2026", challenge: "Waktu berkualitas keluarga" },
+      { day: 8, date: "2026-12-28", label: "Senin, 28 Des 2026", challenge: "Mengembangkan keterampilan" },
+      { day: 9, date: "2026-12-29", label: "Selasa, 29 Des 2026", challenge: "Membersihkan lingkungan" },
+      { day: 10, date: "2026-12-30", label: "Rabu, 30 Des 2026", challenge: "Membuat menu sehat" },
+      { day: 11, date: "2026-12-31", label: "Kamis, 31 Des 2026", challenge: "Refleksi pembelajaran" },
+      { day: 12, date: "2027-01-01", label: "Jumat, 1 Jan 2027", challenge: "Berbagi dan berbuat baik" },
+      { day: 13, date: "2027-01-02", label: "Sabtu, 2 Jan 2027", challenge: "Evaluasi dan komitmen keluarga" },
+    ];
+
+    const SEVEN_HABITS = [
+      { id: "h1", icon: "🌅", title: "Bangun Pagi", desc: "Bangun tepat waktu sebelum subuh/pagi & merapikan tempat tidur sendiri." },
+      { id: "h2", icon: "🙏", title: "Beribadah", desc: "Melaksanakan ibadah tepat waktu sesuai agama dan kepercayaan masing-masing." },
+      { id: "h3", icon: "🏃", title: "Berolahraga", desc: "Melakukan aktivitas fisik minimal 20-30 menit untuk menjaga kebugaran tubuh." },
+      { id: "h4", icon: "🥗", title: "Makan Sehat dan Bergizi", desc: "Mengonsumsi makanan bergizi seimbang, sayur/buah, dan minum air putih cukup." },
+      { id: "h5", icon: "📚", title: "Gemar Belajar", desc: "Membaca buku non-pelajaran/pelajaran atau mempelajari keterampilan baru." },
+      { id: "h6", icon: "🤝", title: "Bermasyarakat", desc: "Membantu pekerjaan orang tua di rumah dan peduli lingkungan sekitar." },
+      { id: "h7", icon: "🌙", title: "Tidur Cepat", desc: "Beristirahat/tidur maksimal pukul 21.30 WIB dan mengurangi gawai sebelum tidur." }
+    ];
+
+    const PARENTING_MODULES = [
+      {
+        id: "profil",
+        title: "Profil Parenting",
+        subtitle: "Tujuan, filosofi & peran orang tua SPEROJA",
+        badge: "Fondasi",
+        content: [
+          "Program 7 Kebiasaan Anak Indonesia Hebat (7 KAIH) di SMP Negeri 2 Jaten dirancang agar libur semester tetap bermakna tanpa membebani murid dengan tugas akademis semata.",
+          "Filosofi SPEROJA: Karakter tidak dibentuk lewat ceramah, melainkan lewat keteladanan dan pembiasaan konsisten di rumah selama 13 hari penuh.",
+          "Peran Orang Tua: Menjadi mitra pendamping (bukan pengawas yang menghakimi), memberikan apresiasi atas usaha kecil anak setiap hari."
+        ]
+      },
+      {
+        id: "panduan",
+        title: "Panduan 7 KAIH",
+        subtitle: "Cara praktis mendampingi tujuh kebiasaan",
+        badge: "Panduan Praktis",
+        content: [
+          "1. Bangun Pagi & Tidur Cepat: Sepakati jam 'bebas layar/HP' 30 menit sebelum tidur agar kualitas istirahat remaja optimal.",
+          "2. Beribadah: Ajak anak beribadah berjamaah atau berdoa bersama keluarga sebagai momen penguat ikatan batin.",
+          "3. Makan Sehat & Olahraga: Libatkan anak memilih menu sehat atau jalan pagi bersama di sekitar lingkungan Jaten.",
+          "4. Gemar Belajar & Bermasyarakat: Berikan kepercayaan pada anak untuk bertanggung jawab atas satu tugas rumah tangga harian."
+        ]
+      },
+      {
+        id: "tips",
+        title: "Tips Orang Tua",
+        subtitle: "Komunikasi positif dengan remaja SMP",
+        badge: "Komunikasi",
+        content: [
+          "Gunakan pertanyaan terbuka: Ganti pertanyaan 'Sudah mengisi jurnal belum?' menjadi 'Kegiatan apa yang paling berkesan buatmu hari ini?'",
+          "Validasi perasaan anak: Remaja kelas VII–IX sedang berada pada fase pencarian jati diri. Dengarkan cerita refleksinya tanpa langsung menyela.",
+          "Apresiasi spesifik: Pujilah prosesnya, misalnya 'Ibu bangga melihat kamu konsisten bangun pagi tanpa dibangunkan hari ini.'"
+        ]
+      },
+      {
+        id: "agenda",
+        title: "Agenda Keluarga",
+        subtitle: "Tantangan kebersamaan 13 hari liburan",
+        badge: "13 Hari",
+        content: PROGRAM_DATES.map(d => `Hari ${d.day} (${d.label}): ${d.challenge}`)
+      },
+      {
+        id: "refleksi_ortu",
+        title: "Refleksi Orang Tua",
+        subtitle: "Evaluasi perkembangan karakter anak",
+        badge: "Interaktif",
+        isInteractiveReflection: true
+      },
+      {
+        id: "komitmen",
+        title: "Komitmen Keluarga",
+        subtitle: "Pernyataan komitmen pendampingan",
+        badge: "Piagam Digital",
+        isCommitment: true
+      }
+    ];
+
+    const DEMO_USERS = [
+      { id: "USR-01", username: "0091234567", pin: "1234", name: "Arjuna Pratama", role: "MURID", classId: "VIII-A", nisn: "0091234567", waliKelas: "Dra. Sri Wahyuni, M.Pd.", parentId: "USR-02" },
+      { id: "USR-02", username: "ortu.arjuna", pin: "1234", name: "Bpk. Hendra Wijaya", role: "ORANG_TUA", phone: "0812-3456-7890", relation: "Ayah Kandung", childId: "USR-01" },
+      { id: "USR-03", username: "guru.sri", pin: "1234", name: "Dra. Sri Wahyuni, M.Pd.", role: "WALI_KELAS", nip: "197504122005012008", assignedClass: "VIII-A" },
+      { id: "USR-04", username: "waka.kurikulum", pin: "1234", name: "Bambang Sutrisno, S.Pd., M.Pd.", role: "WAKA_KURIKULUM", nip: "197808172006041011" },
+      { id: "USR-05", username: "kepsek.speroja", pin: "1234", name: "Drs. H. Suwardi, M.Pd.", role: "KEPALA_SEKOLAH", nip: "196803101994121003" },
+      { id: "USR-06", username: "admin.speroja", pin: "1234", name: "Admin IT SPEROJA", role: "SUPER_ADMIN", nip: "ADMIN-01" }
+    ];
+
+    const ALL_STUDENTS_MOCK = [
+      { id: "USR-01", nisn: "0091234567", name: "Arjuna Pratama", classId: "VIII-A", parentName: "Bpk. Hendra Wijaya" },
+      { id: "STU-02", nisn: "0091234568", name: "Nabila Azzahra", classId: "VIII-A", parentName: "Ibu Siti Aminah" },
+      { id: "STU-03", nisn: "0091234569", name: "Rizky Aditya", classId: "VIII-A", parentName: "Bpk. Joko Susilo" },
+      { id: "STU-04", nisn: "0091234570", name: "Kirana Larasati", classId: "VII-B", parentName: "Ibu Ratna Dewi" },
+      { id: "STU-05", nisn: "0091234571", name: "Dimas Anggara", classId: "IX-C", parentName: "Bpk. Agus Santoso" },
+    ];
+
+    // =========================================================================
+    // 2. KODE BACKEND SIAP SALIN (GOOGLE APPS SCRIPT & VERCEL PROXY)
+    // =========================================================================
+    const GAS_CODE_SNIPPET = `/**
+ * ============================================================================
+ * BACKEND LMS ANAK HEBAT SPEROJA – SMP NEGERI 2 JATEN
+ * ============================================================================
+ * File       : apps-script/Code.gs (Gabungan Modul Config, Database, Auth,
+ *              Journal, Verification, Upload, Reports)
+ * Database   : Google Sheets "DB_LMS_ANAK_HEBAT_SPEROJA" (15 Sheets)
+ * Storage    : Google Drive (Privat - Otorisasi Backend)
+ * Timezone   : Asia/Jakarta (WIB)
+ * Periode    : 21 Desember 2026 – 2 Januari 2027 (13 Hari)
+ * ============================================================================
+ */
+
+// 1. KONFIGURASI (Config.gs)
+const CONFIG = {
+  TIMEZONE: 'Asia/Jakarta',
+  START_DATE: '2026-12-21',
+  END_DATE: '2027-01-02',
+  MAX_LOGIN_ATTEMPTS: 5,
+  SESSION_TTL_HOURS: 12,
+  SHEET_NAMES: [
+    'USERS', 'STUDENTS', 'PARENTS', 'PARENT_STUDENT', 'CLASSES',
+    'TEACHERS', 'HABITS', 'DAILY_AGENDA', 'JOURNALS', 'JOURNAL_HABITS',
+    'VERIFICATIONS', 'REFLECTIONS', 'CONTENT_PARENTING', 'AUDIT_LOGS', 'SETTINGS'
+  ]
+};
+
+function getProp(key) {
+  return PropertiesService.getScriptProperties().getProperty(key);
+}
+
+function getServerDateWIB() {
+  return Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd');
+}
+
+function getServerTimestampWIB() {
+  return Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
+}
+
+function hashPassword(rawPassword, salt) {
+  const bytes = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    salt + ':' + rawPassword,
+    Utilities.Charset.UTF_8
+  );
+  return bytes.map(b => ('0' + (b & 0xFF).toString(16)).slice(-2)).join('');
+}
+
+// 2. INISIALISASI 15 SHEET DATABASE OTOMATIS (Database.gs)
+// Jalankan fungsi setupDatabaseSperoja() 1x dari editor Apps Script
+function setupDatabaseSperoja() {
+  const ss = SpreadsheetApp.openById(getProp('SPREADSHEET_ID'));
+  const schemas = {
+    USERS: ['user_id', 'username', 'password_hash', 'salt', 'role', 'full_name', 'is_active', 'failed_attempts', 'session_token', 'token_expires_at'],
+    STUDENTS: ['student_id', 'user_id', 'nisn', 'full_name', 'class_id', 'gender'],
+    PARENTS: ['parent_id', 'user_id', 'full_name', 'phone', 'relation'],
+    PARENT_STUDENT: ['rel_id', 'parent_id', 'student_id', 'verified_relation'],
+    CLASSES: ['class_id', 'class_name', 'grade_level', 'wali_kelas_id'],
+    TEACHERS: ['teacher_id', 'user_id', 'nip', 'full_name', 'role_type', 'assigned_class_id'],
+    HABITS: ['habit_id', 'code', 'title', 'indicator_text'],
+    DAILY_AGENDA: ['day_number', 'agenda_date', 'challenge_title', 'description'],
+    JOURNALS: ['journal_id', 'student_id', 'journal_date', 'activity_description', 'reflection', 'learning', 'evidence_file_id', 'created_at', 'updated_at', 'status'],
+    JOURNAL_HABITS: ['jh_id', 'journal_id', 'habit_id', 'is_checked', 'updated_at'],
+    VERIFICATIONS: ['verification_id', 'journal_id', 'parent_id', 'verification_status', 'parent_note', 'verified_at'],
+    REFLECTIONS: ['reflection_id', 'user_id', 'role', 'target_date', 'content', 'created_at'],
+    CONTENT_PARENTING: ['content_id', 'submenu', 'title', 'body_text', 'media_url', 'order_index'],
+    AUDIT_LOGS: ['log_id', 'user_id', 'role', 'action', 'detail', 'server_timestamp'],
+    SETTINGS: ['setting_key', 'setting_value', 'description']
+  };
+
+  Object.keys(schemas).forEach(sheetName => {
+    let sheet = ss.getSheetByName(sheetName);
+    if (!sheet) {
+      sheet = ss.insertSheet(sheetName);
+    }
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(schemas[sheetName]);
+      sheet.getRange(1, 1, 1, schemas[sheetName].length).setFontWeight('bold').setBackground('#1d4ed8').setFontColor('#ffffff');
+      sheet.setFrozenRows(1);
+    }
+  });
+
+  // Seed Akun Super Admin Awal jika USERS kosong
+  const userSheet = ss.getSheetByName('USERS');
+  if (userSheet.getLastRow() === 1) {
+    const salt = Utilities.getUuid();
+    const passHash = hashPassword('AdminSperoja2026!', salt);
+    userSheet.appendRow(['USR-ADMIN-01', 'admin.speroja', passHash, salt, 'SUPER_ADMIN', 'Admin IT SPEROJA', true, 0, '', '']);
+  }
+  return 'Inisialisasi 15 Sheet DB_LMS_ANAK_HEBAT_SPEROJA Selesai!';
+}
+
+// 3. ENTRY POINT API PROXY VERCEL (Code.gs)
+function doPost(e) {
+  try {
+    const req = JSON.parse(e.postData.contents);
+    // Wajib cocok dengan GAS_API_SECRET di Vercel Environment Variables
+    if (!req.apiSecret || req.apiSecret !== getProp('API_SECRET')) {
+      return jsonRes(401, false, 'Unauthorized Proxy Request');
+    }
+
+    const endpoint = req.endpoint;
+    const serverDate = getServerDateWIB();
+
+    if (endpoint === '/auth/login') return handleLogin(req.username, req.password);
+    if (endpoint === '/auth/logout') return handleLogout(req.sessionToken);
+
+    // Semua endpoint berikut WAJIB memiliki sessionToken yang valid
+    const sessionUser = validateSession(req.sessionToken);
+    if (!sessionUser) {
+      return jsonRes(401, false, 'Sesi berakhir atau tidak valid. Silakan login kembali.');
+    }
+
+    switch (endpoint) {
+      case '/auth/me':
+        return jsonRes(200, true, 'OK', { user: sessionUser, serverDate });
+      case '/auth/change-password':
+        return handleChangePassword(sessionUser, req.oldPassword, req.newPassword);
+      case '/journal/today':
+        return handleGetJournalByDate(sessionUser, req.targetDate || serverDate, serverDate);
+      case '/journal/history':
+        return handleGetJournalHistory(sessionUser, req.studentId, serverDate);
+      case '/journal/save':
+        return handleSaveJournal(sessionUser, req, serverDate);
+      case '/journal/upload':
+        return handleUploadEvidence(sessionUser, req, serverDate);
+      case '/parent/verify':
+        return handleParentVerify(sessionUser, req, serverDate);
+      case '/parent/child':
+        return handleGetParentChildren(sessionUser, serverDate);
+      case '/teacher/class':
+        return handleTeacherMonitoring(sessionUser);
+      case '/admin/dashboard':
+        return handleSchoolDashboard(sessionUser);
+      case '/parenting/content':
+        return handleGetParentingContent();
+      default:
+        return jsonRes(404, false, 'Endpoint API tidak ditemukan: ' + endpoint);
+    }
+  } catch (err) {
+    return jsonRes(500, false, 'Internal Server Error: ' + err.toString());
+  }
+}
+
+// 4. ATURAN PENGUNCIAN TANGGAL SERVER (MODUL 4 & 10 PRD)
+function checkDateLockRule(targetDate, serverDate) {
+  if (serverDate < CONFIG.START_DATE) {
+    return { allowed: false, code: 'LOCKED_BEFORE', message: 'Program belum dimulai (Mulai 21 Desember 2026).' };
+  }
+  if (serverDate > CONFIG.END_DATE) {
+    return { allowed: false, code: 'READ_ONLY_ENDED', message: 'Periode program telah berakhir pada 2 Januari 2027 (Read-Only).' };
+  }
+  if (targetDate < serverDate) {
+    return { allowed: false, code: 'READ_ONLY_PAST', message: 'Jurnal hari sebelumnya bersifat Read-Only. Pengisian/perubahan susulan tidak diizinkan.' };
+  }
+  if (targetDate > serverDate) {
+    return { allowed: false, code: 'LOCKED_FUTURE', message: 'Jurnal tanggal mendatang masih terkunci.' };
+  }
+  return { allowed: true, code: 'OPEN', message: 'Jurnal aktif untuk tanggal berjalan.' };
+}
+
+// 5. AUTENTIKASI & KEAMANAN (Auth.gs)
+function handleLogin(username, password) {
+  const ss = SpreadsheetApp.openById(getProp('SPREADSHEET_ID'));
+  const sheet = ss.getSheetByName('USERS');
+  const data = sheet.getDataRange().getValues();
+
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][1]).trim() === String(username).trim()) {
+      const row = i + 1;
+      const isActive = data[i][6];
+      const failedAttempts = Number(data[i][7] || 0);
+
+      if (!isActive || failedAttempts >= CONFIG.MAX_LOGIN_ATTEMPTS) {
+        logAudit(data[i][0], data[i][4], 'LOGIN_BLOCKED', 'Akun terkunci karena batas percobaan login');
+        return jsonRes(403, false, 'Akun terkunci sementara. Hubungi Admin SMP Negeri 2 Jaten.');
+      }
+
+      const expectedHash = data[i][2];
+      const salt = data[i][3];
+      if (hashPassword(password, salt) !== expectedHash) {
+        sheet.getRange(row, 8).setValue(failedAttempts + 1);
+        logAudit(data[i][0], data[i][4], 'LOGIN_FAILED', 'Password salah percobaan ke-' + (failedAttempts + 1));
+        return jsonRes(401, false, 'Username/NISN atau Password salah.');
+      }
+
+      // Generate Session Token aman
+      const token = Utilities.getUuid() + '-' + Utilities.getUuid();
+      const expiresAt = new Date(Date.now() + CONFIG.SESSION_TTL_HOURS * 3600 * 1000).toISOString();
+      sheet.getRange(row, 8, 1, 3).setValues([[0, token, expiresAt]]);
+
+      logAudit(data[i][0], data[i][4], 'LOGIN_SUCCESS', 'Berhasil masuk ke LMS SPEROJA');
+      return jsonRes(200, true, 'Login berhasil', {
+        sessionToken: token,
+        user: {
+          userId: data[i][0],
+          username: data[i][1],
+          role: data[i][4],
+          fullName: data[i][5]
+        },
+        serverDate: getServerDateWIB()
+      });
+    }
+  }
+  return jsonRes(401, false, 'Akun tidak ditemukan.');
+}
+
+function validateSession(token) {
+  if (!token) return null;
+  const ss = SpreadsheetApp.openById(getProp('SPREADSHEET_ID'));
+  const data = ss.getSheetByName('USERS').getDataRange().getValues();
+  const nowIso = new Date().toISOString();
+
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][8] === token && data[i][6] === true && data[i][9] > nowIso) {
+      return { userId: data[i][0], username: data[i][1], role: data[i][4], fullName: data[i][5] };
+    }
+  }
+  return null;
+}
+
+// 6. SIMPAN JURNAL & ANTI DUPLIKASI (Journal.gs)
+function handleSaveJournal(user, req, serverDate) {
+  if (user.role !== 'MURID') {
+    return jsonRes(403, false, 'Hanya akun MURID yang dapat mengisi jurnal harian.');
+  }
+
+  // Validasi Penguncian Tanggal di Backend (Mengabaikan jam perangkat klien)
+  const targetDate = req.journalDate || serverDate;
+  const lock = checkDateLockRule(targetDate, serverDate);
+  if (!lock.allowed) {
+    logAudit(user.userId, user.role, 'BLOCKED_JOURNAL_SAVE', lock.message);
+    return jsonRes(403, false, lock.message);
+  }
+
+  const ss = SpreadsheetApp.openById(getProp('SPREADSHEET_ID'));
+  const studentId = getStudentIdByUserId(ss, user.userId);
+  if (!studentId) return jsonRes(404, false, 'Profil murid tidak ditemukan.');
+
+  const jSheet = ss.getSheetByName('JOURNALS');
+  const jData = jSheet.getDataRange().getValues();
+  const nowWIB = getServerTimestampWIB();
+
+  // Cek kunci unik kombinasi student_id + serverDate
+  let foundRow = -1;
+  let journalId = 'JRN-' + serverDate.replace(/-/g, '') + '-' + studentId;
+
+  for (let i = 1; i < jData.length; i++) {
+    if (jData[i][1] === studentId && jData[i][2] === serverDate) {
+      foundRow = i + 1;
+      journalId = jData[i][0];
+      break;
+    }
+  }
+
+  if (foundRow > -1) {
+    jSheet.getRange(foundRow, 4, 1, 6).setValues([[
+      req.activityDescription,
+      req.reflection,
+      req.learning,
+      req.evidenceFileId || jData[foundRow - 1][6],
+      jData[foundRow - 1][7],
+      nowWIB
+    ]]);
+  } else {
+    jSheet.appendRow([
+      journalId, studentId, serverDate,
+      req.activityDescription, req.reflection, req.learning,
+      req.evidenceFileId || '', nowWIB, nowWIB, 'BELUM_DIVERIFIKASI'
+    ]);
+  }
+
+  // Simpan detail 7 checklist ke sheet JOURNAL_HABITS
+  saveJournalHabitsBatch(ss, journalId, req.habits, nowWIB);
+  logAudit(user.userId, user.role, 'SAVE_JOURNAL', 'Simpan jurnal ' + journalId + ' pada ' + nowWIB);
+
+  return jsonRes(200, true, 'Jurnal tanggal ' + serverDate + ' berhasil disimpan.', {
+    journalId, serverDate, timestamp: nowWIB
+  });
+}
+
+// 7. UNGGAH FOTO BUKTI KE GOOGLE DRIVE PRIVAT (Upload.gs)
+function handleUploadEvidence(user, req, serverDate) {
+  if (user.role !== 'MURID') return jsonRes(403, false, 'Akses ditolak.');
+  const lock = checkDateLockRule(req.journalDate || serverDate, serverDate);
+  if (!lock.allowed) return jsonRes(403, false, lock.message);
+
+  const folder = DriveApp.getFolderById(getProp('DRIVE_FOLDER_ID'));
+  const decoded = Utilities.base64Decode(req.base64Data);
+  const blob = Utilities.newBlob(decoded, req.mimeType || 'image/jpeg', serverDate + '_' + user.username + '.jpg');
+  const file = folder.createFile(blob);
+  // Pastikan file tidak dibagikan publik
+  file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
+
+  logAudit(user.userId, user.role, 'UPLOAD_EVIDENCE', 'Unggah bukti foto fileId: ' + file.getId());
+  return jsonRes(200, true, 'Foto bukti berhasil diunggah secara privat.', { fileId: file.getId() });
+}
+
+// 8. VERIFIKASI ORANG TUA HANYA PADA HARI BERJALAN (Verification.gs)
+function handleParentVerify(user, req, serverDate) {
+  if (user.role !== 'ORANG_TUA') {
+    return jsonRes(403, false, 'Hanya akun ORANG_TUA yang dapat melakukan verifikasi.');
+  }
+
+  const lock = checkDateLockRule(req.journalDate || serverDate, serverDate);
+  if (!lock.allowed) {
+    logAudit(user.userId, user.role, 'BLOCKED_VERIFY', 'Mencoba verifikasi di luar tanggal berjalan');
+    return jsonRes(403, false, 'Verifikasi orang tua hanya dapat dilakukan pada hari yang sama (' + serverDate + ').');
+  }
+
+  const ss = SpreadsheetApp.openById(getProp('SPREADSHEET_ID'));
+  // Validasi relasi PARENT_STUDENT (Orang tua A tidak bisa verifikasi anak B)
+  if (!isParentOfStudent(ss, user.userId, req.studentId)) {
+    logAudit(user.userId, user.role, 'UNAUTHORIZED_CHILD_ACCESS', 'Percobaan verifikasi murid bukan anak kandung/wali');
+    return jsonRes(403, false, 'Anda tidak memiliki hak akses untuk memverifikasi murid ini.');
+  }
+
+  const nowWIB = getServerTimestampWIB();
+  const verSheet = ss.getSheetByName('VERIFICATIONS');
+  const verId = 'VER-' + serverDate.replace(/-/g, '') + '-' + req.studentId;
+  verSheet.appendRow([verId, req.journalId, user.userId, 'TERVERIFIKASI', req.parentNote || '', nowWIB]);
+
+  // Update status pada tabel JOURNALS
+  const jSheet = ss.getSheetByName('JOURNALS');
+  const jData = jSheet.getDataRange().getValues();
+  for (let i = 1; i < jData.length; i++) {
+    if (jData[i][0] === req.journalId && jData[i][2] === serverDate) {
+      jSheet.getRange(i + 1, 10).setValue('TERVERIFIKASI');
+      break;
+    }
+  }
+
+  logAudit(user.userId, user.role, 'VERIFY_JOURNAL', 'Verifikasi jurnal ' + req.journalId);
+  return jsonRes(200, true, 'Jurnal anak berhasil diverifikasi.', { verificationId: verId, verifiedAt: nowWIB });
+}
+
+// HELPER DATABASE & AUDIT
+function getStudentIdByUserId(ss, userId) {
+  const rows = ss.getSheetByName('STUDENTS').getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (rows[i][1] === userId) return rows[i][0];
+  }
+  return null;
+}
+
+function isParentOfStudent(ss, parentUserId, studentId) {
+  const pRows = ss.getSheetByName('PARENTS').getDataRange().getValues();
+  let parentId = null;
+  for (let i = 1; i < pRows.length; i++) {
+    if (pRows[i][1] === parentUserId) { parentId = pRows[i][0]; break; }
+  }
+  if (!parentId) return false;
+  const relRows = ss.getSheetByName('PARENT_STUDENT').getDataRange().getValues();
+  for (let j = 1; j < relRows.length; j++) {
+    if (relRows[j][1] === parentId && relRows[j][2] === studentId) return true;
+  }
+  return false;
+}
+
+function saveJournalHabitsBatch(ss, journalId, habitsObj, nowWIB) {
+  const sheet = ss.getSheetByName('JOURNAL_HABITS');
+  const habitKeys = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7'];
+  const rowsToInsert = habitKeys.map(k => [
+    'JH-' + journalId + '-' + k.toUpperCase(),
+    journalId,
+    k.toUpperCase(),
+    Boolean(habitsObj && habitsObj[k]),
+    nowWIB
+  ]);
+  sheet.getRange(sheet.getLastRow() + 1, 1, rowsToInsert.length, 5).setValues(rowsToInsert);
+}
+
+function logAudit(userId, role, action, detail) {
+  const ss = SpreadsheetApp.openById(getProp('SPREADSHEET_ID'));
+  ss.getSheetByName('AUDIT_LOGS').appendRow([
+    'LOG-' + Date.now(), userId, role, action, detail, getServerTimestampWIB()
+  ]);
+}
+
+function jsonRes(code, success, message, data) {
+  return ContentService.createTextOutput(
+    JSON.stringify({ code, success, message, data: data || null })
+  ).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    const VERCEL_PROXY_SNIPPET = `/**
+ * ============================================================================
+ * VERCEL SERVER-SIDE API PROXY (GitHub: api/[[...path]].js)
+ * ============================================================================
+ * Melindungi GAS_WEBAPP_URL dan GAS_API_SECRET agar tidak terekspos di browser.
+ * Menyimpan sessionToken dalam HttpOnly Secure Cookie (bukan localStorage).
+ * ============================================================================
+ */
+export default async function handler(req, res) {
+  if (req.method !== 'POST' && req.method !== 'GET') {
+    return res.status(405).json({ success: false, message: 'Method Not Allowed' });
+  }
+
+  try {
+    const pathSegments = req.query.path || [];
+    const endpoint = '/' + pathSegments.join('/');
+    const cookies = parseCookies(req.headers.cookie || '');
+    const sessionToken = cookies.speroja_session || null;
+
+    const payload = {
+      ...(req.method === 'POST' ? req.body : req.query),
+      endpoint,
+      sessionToken,
+      apiSecret: process.env.GAS_API_SECRET // Rahasia hanya ada di Vercel Env
+    };
+
+    const gasRes = await fetch(process.env.GAS_WEBAPP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const result = await gasRes.json();
+
+    // Set HttpOnly Cookie saat login berhasil
+    if (endpoint === '/auth/login' && result.success && result.data?.sessionToken) {
+      res.setHeader(
+        'Set-Cookie',
+        \`speroja_session=\${result.data.sessionToken}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=43200\`
+      );
+      delete result.data.sessionToken; // Jangan kirim token mentah ke JS browser
+    }
+
+    // Hapus Cookie saat logout
+    if (endpoint === '/auth/logout') {
+      res.setHeader(
+        'Set-Cookie',
+        'speroja_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0'
+      );
+    }
+
+    return res.status(result.code || 200).json(result);
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: 'Gagal terhubung ke server backend SPEROJA.'
+    });
+  }
+}
+
+function parseCookies(cookieHeader) {
+  return cookieHeader.split(';').reduce((acc, part) => {
+    const [k, ...v] = part.trim().split('=');
+    if (k) acc[k] = decodeURIComponent(v.join('='));
+    return acc;
+  }, {});
+}`;
+
+    const VERCEL_PROXY_SNIPPET = `/**
+ * VERCEL SERVER-SIDE API PROXY (Next.js App Router)
+ * File: frontend/app/api/lms/[...path]/route.ts
+ * Melindungi API_SECRET dan GAS_WEBAPP_URL agar tidak terekspos di browser
+ */
+import { NextRequest, NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const cookieStore = await cookies();
+    const sessionToken = cookieStore.get('speroja_session')?.value;
+
+    // Kirim request ke Google Apps Script dari server Vercel
+    const gasResponse = await fetch(process.env.GAS_WEBAPP_URL!, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...body,
+        sessionToken,
+        apiSecret: process.env.GAS_API_SECRET // Rahasia hanya di server
+      }),
+      cache: 'no-store'
+    });
+
+    const data = await gasResponse.json();
+    return NextResponse.json(data, { status: data.code || 200 });
+  } catch (error) {
+    return NextResponse.json(
+      { success: false, message: 'Gagal terhubung ke server SPEROJA' },
+      { status: 500 }
+    );
+  }
+}`;
+
+    // =========================================================================
+    // 3. APLIKASI UTAMA REACT
+    // =========================================================================
+    function App() {
+      // State Autentikasi
+      const [currentUser, setCurrentUser] = useState(null);
+      const [loginUsername, setLoginUsername] = useState("0091234567");
+      const [loginPin, setLoginPin] = useState("1234");
+      const [loginError, setLoginError] = useState("");
+      const [loginAttempts, setLoginAttempts] = useState(0);
+
+      // Simulasi Tanggal Server WIB (Untuk Pengujian Aturan Penguncian Modul 4 PRD)
+      const [simulatedServerDate, setSimulatedServerDate] = useState("2026-12-23");
+      const [selectedJournalDate, setSelectedJournalDate] = useState("2026-12-23");
+
+      // Navigasi Tab
+      const [activeTab, setActiveTab] = useState("beranda");
+
+      // Database In-Memory (Simulasi Google Sheets DB_LMS_ANAK_HEBAT_SPEROJA)
+      const [journals, setJournals] = useState({
+        "USR-01_2026-12-21": {
+          journal_id: "JRN-20261221-USR01",
+          student_id: "USR-01",
+          journal_date: "2026-12-21",
+          habits: { h1: true, h2: true, h3: true, h4: true, h5: true, h6: true, h7: true },
+          activity_description: "Bangun subuh, berdiskusi dengan ayah dan ibu membuat jadwal kegiatan liburan 13 hari di ruang keluarga.",
+          reflection: "Saya merasa lebih terarah karena sudah punya kesepakatan jam tidur dan membantu menyapu halaman.",
+          learning: "Belajar membuat jadwal harian prioritas bersama orang tua.",
+          evidence_name: "kesepakatan_keluarga.jpg",
+          created_at: "2026-12-21 19:15:10 WIB",
+          status: "TERVERIFIKASI",
+          parent_verified: true,
+          parent_note: "Alhamdulillah, Arjuna antusias berdiskusi dan langsung merapikan kamar tidurnya sendiri. Pertahankan Nak!",
+          verified_at: "2026-12-21 20:05:42 WIB"
+        },
+        "USR-01_2026-12-22": {
+          journal_id: "JRN-20261222-USR01",
+          student_id: "USR-01",
+          journal_date: "2026-12-22",
+          habits: { h1: true, h2: true, h3: false, h4: true, h5: true, h6: true, h7: true },
+          activity_description: "Membantu ibu mencuci piring setelah sarapan, membaca buku novel sejarah, dan salat berjamaah.",
+          reflection: "Ternyata pekerjaan rumah tangga cukup melelahkan kalau dikerjakan ibu sendirian. Saya senang bisa meringankan.",
+          learning: "Teknik melipat pakaian dengan rapi.",
+          evidence_name: "bantu_ibu.jpg",
+          created_at: "2026-12-22 18:40:00 WIB",
+          status: "BELUM_DIVERIFIKASI",
+          parent_verified: false,
+          parent_note: "",
+          verified_at: null
+        }
+      });
+
+      // State Form Jurnal Murid
+      const [formHabits, setFormHabits] = useState({ h1: false, h2: false, h3: false, h4: false, h5: false, h6: false, h7: false });
+      const [formActivity, setFormActivity] = useState("");
+      const [formReflection, setFormReflection] = useState("");
+      const [formLearning, setFormLearning] = useState("");
+      const [formEvidence, setFormEvidence] = useState("");
+
+      // State Verifikasi Orang Tua
+      const [parentNoteInput, setParentNoteInput] = useState("");
+      const [parentConfirmCheck, setParentConfirmCheck] = useState(false);
+
+      // State Parenting Interaktif
+      const [activeParentingSub, setActiveParentingSub] = useState("profil");
+      const [parentReflectionText, setParentReflectionText] = useState("Anak menjadi lebih disiplin bangun pagi tanpa harus diingatkan berkali-kali.");
+      const [familyCommitmentSigned, setFamilyCommitmentSigned] = useState(true);
+
+      // State Audit Log & Notifikasi Toast
+      const [auditLogs, setAuditLogs] = useState([
+        { id: "LOG-101", time: "2026-12-21 19:15:10 WIB", user: "Arjuna Pratama (USR-01)", action: "SAVE_JOURNAL", detail: "Menyimpan jurnal tanggal 2026-12-21" },
+        { id: "LOG-102", time: "2026-12-21 20:05:42 WIB", user: "Bpk. Hendra Wijaya (USR-02)", action: "VERIFY_JOURNAL", detail: "Memverifikasi jurnal JRN-20261221-USR01" },
+        { id: "LOG-103", time: "2026-12-22 18:40:00 WIB", user: "Arjuna Pratama (USR-01)", action: "SAVE_JOURNAL", detail: "Menyimpan jurnal tanggal 2026-12-22" }
+      ]);
+      const [toast, setToast] = useState(null);
+      const [copiedCode, setCopiedCode] = useState("");
+      const [oldPassInput, setOldPassInput] = useState("");
+      const [newPassInput, setNewPassInput] = useState("");
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 4000);
+      };
+
+      const addAudit = (userLabel, action, detail) => {
+        const now = `${simulatedServerDate} ${new Date().toTimeString().slice(0, 8)} WIB`;
+        setAuditLogs(prev => [{
+          id: `LOG-${Math.floor(100 + Math.random() * 900)}`,
+          time: now,
+          user: userLabel,
+          action,
+          detail
+        }, ...prev]);
+      };
+
+      // =======================================================================
+      // LOGIKA PENGUNCIAN TANGGAL SERVER (MODUL 4 PRD)
+      // =======================================================================
+      const getLockStatus = (targetDate, serverDate) => {
+        const start = "2026-12-21";
+        const end = "2027-01-02";
+        if (serverDate < start) {
+          return { status: "LOCKED_BEFORE", canEdit: false, label: "Terkunci (Pra-Program)", color: "bg-slate-200 text-slate-700", reason: "Program 7 KAIH baru dimulai pada 21 Desember 2026." };
+        }
+        if (serverDate > end) {
+          return { status: "READ_ONLY_ENDED", canEdit: false, label: "Read-Only (Program Selesai)", color: "bg-blue-100 text-blue-800", reason: "Periode liburan telah berakhir. Seluruh jurnal hanya dapat dibaca." };
+        }
+        if (targetDate < serverDate) {
+          return { status: "READ_ONLY_PAST", canEdit: false, label: "Read-Only (Hari Sebelumnya)", color: "bg-slate-200 text-slate-700", reason: "Jurnal hari sebelumnya otomatis terkunci (hanya baca). Tidak tersedia pengisian susulan." };
+        }
+        if (targetDate > serverDate) {
+          return { status: "LOCKED_FUTURE", canEdit: false, label: "Terkunci (Tanggal Mendatang)", color: "bg-amber-100 text-amber-800", reason: "Jurnal tanggal mendatang belum dapat dibuka sebelum tanggalnya tiba." };
+        }
+        return { status: "OPEN", canEdit: true, label: "Terbuka (Hari Berjalan)", color: "bg-emerald-100 text-emerald-800", reason: "Jurnal aktif dan dapat diisi/diverifikasi hari ini." };
+      };
+
+      // Sinkronisasi form ketika tanggal dipilih berubah
+      useEffect(() => {
+        const studentId = currentUser?.role === "MURID" ? currentUser.id : "USR-01";
+        const key = `${studentId}_${selectedJournalDate}`;
+        const existing = journals[key];
+        if (existing) {
+          setFormHabits(existing.habits);
+          setFormActivity(existing.activity_description);
+          setFormReflection(existing.reflection);
+          setFormLearning(existing.learning);
+          setFormEvidence(existing.evidence_name || "");
+          setParentNoteInput(existing.parent_note || "");
+          setParentConfirmCheck(existing.parent_verified || false);
+        } else {
+          setFormHabits({ h1: false, h2: false, h3: false, h4: false, h5: false, h6: false, h7: false });
+          setFormActivity("");
+          setFormReflection("");
+          setFormLearning("");
+          setFormEvidence("");
+          setParentNoteInput("");
+          setParentConfirmCheck(false);
+        }
+      }, [selectedJournalDate, currentUser, journals]);
+
+      // Handler Login
+      const handleLogin = (e) => {
+        e.preventDefault();
+        if (loginAttempts >= 5) {
+          setLoginError("Akun terkunci sementara karena 5x percobaan gagal. Hubungi Admin SPEROJA.");
+          return;
+        }
+        const found = DEMO_USERS.find(u => u.username === loginUsername.trim() && u.pin === loginPin.trim());
+        if (!found) {
+          setLoginAttempts(prev => prev + 1);
+          setLoginError(`Username/NISN atau PIN salah. Percobaan ke-${loginAttempts + 1} dari 5.`);
+          return;
+        }
+        setLoginError("");
+        setLoginAttempts(0);
+        setCurrentUser(found);
+        setActiveTab("beranda");
+        addAudit(`${found.name} (${found.role})`, "LOGIN_SUCCESS", "Masuk ke sistem LMS SPEROJA");
+        showToast(`Selamat datang, ${found.name}!`);
+      };
+
+      // Handler Simpan Jurnal Murid (Dengan Validasi Backend)
+      const handleSaveJournal = (e) => {
+        e.preventDefault();
+        const lock = getLockStatus(selectedJournalDate, simulatedServerDate);
+        if (!lock.canEdit) {
+          addAudit(currentUser.name, "BLOCKED_SAVE_ATTEMPT", `Mencoba ubah jurnal ${selectedJournalDate} saat server ${simulatedServerDate}`);
+          showToast(`DITOLAK SERVER: ${lock.reason}`, "error");
+          return;
+        }
+        if (!formActivity.trim() || !formReflection.trim()) {
+          showToast("Mohon lengkapi catatan aktivitas dan refleksi pengalaman hari ini.", "error");
+          return;
+        }
+
+        const key = `${currentUser.id}_${selectedJournalDate}`;
+        const existing = journals[key];
+        const timestamp = `${simulatedServerDate} ${new Date().toTimeString().slice(0, 8)} WIB`;
+
+        setJournals(prev => ({
+          ...prev,
+          [key]: {
+            journal_id: existing?.journal_id || `JRN-${selectedJournalDate.replace(/-/g, "")}-${currentUser.id}`,
+            student_id: currentUser.id,
+            journal_date: selectedJournalDate,
+            habits: { ...formHabits },
+            activity_description: formActivity,
+            reflection: formReflection,
+            learning: formLearning,
+            evidence_name: formEvidence,
+            created_at: existing?.created_at || timestamp,
+            updated_at: timestamp,
+            status: existing?.parent_verified ? "TERVERIFIKASI" : "BELUM_DIVERIFIKASI",
+            parent_verified: existing?.parent_verified || false,
+            parent_note: existing?.parent_note || "",
+            verified_at: existing?.verified_at || null
+          }
+        }));
+
+        addAudit(`${currentUser.name} (${currentUser.id})`, "SAVE_JOURNAL", `Menyimpan jurnal tanggal ${selectedJournalDate}`);
+        showToast("Jurnal 7 KAIH berhasil disimpan ke server!");
+      };
+
+      // Handler Verifikasi Orang Tua (Hanya Hari Berjalan - Aturan Bisnis #7)
+      const handleParentVerify = (e) => {
+        e.preventDefault();
+        const lock = getLockStatus(selectedJournalDate, simulatedServerDate);
+        if (!lock.canEdit) {
+          addAudit(currentUser.name, "BLOCKED_VERIFY_ATTEMPT", `Mencoba verifikasi tanggal ${selectedJournalDate}`);
+          showToast(`DITOLAK SERVER: Verifikasi orang tua hanya dapat dilakukan pada tanggal berjalan (${simulatedServerDate}).`, "error");
+          return;
+        }
+        const key = `USR-01_${selectedJournalDate}`;
+        const targetJournal = journals[key];
+        if (!targetJournal) {
+          showToast("Anak belum mengisi jurnal pada tanggal hari ini.", "error");
+          return;
+        }
+        if (!parentConfirmCheck) {
+          showToast("Silakan centang pernyataan pendampingan orang tua terlebih dahulu.", "error");
+          return;
+        }
+
+        const timestamp = `${simulatedServerDate} ${new Date().toTimeString().slice(0, 8)} WIB`;
+        setJournals(prev => ({
+          ...prev,
+          [key]: {
+            ...targetJournal,
+            status: "TERVERIFIKASI",
+            parent_verified: true,
+            parent_note: parentNoteInput || "Terima kasih sudah melaksanakan kebiasaan baik hari ini dengan penuh tanggung jawab.",
+            verified_at: timestamp
+          }
+        }));
+
+        addAudit(`${currentUser.name} (${currentUser.id})`, "VERIFY_JOURNAL", `Memverifikasi jurnal anak tanggal ${selectedJournalDate}`);
+        showToast("Verifikasi & apresiasi orang tua berhasil tercatat!");
+      };
+
+      // Handler Ekspor CSV
+      const handleExportCSV = () => {
+        const headers = ["Tanggal", "NISN", "Nama Murid", "Kelas", "Checklist Terpenuhi", "Status Verifikasi", "Waktu Pengisian", "Catatan Orang Tua"];
+        const rows = PROGRAM_DATES.map(d => {
+          const j = journals[`USR-01_${d.date}`];
+          const count = j ? Object.values(j.habits).filter(Boolean).length : 0;
+          return [
+            d.date,
+            "0091234567",
+            "Arjuna Pratama",
+            "VIII-A",
+            `${count}/7`,
+            j ? j.status : "BELUM_DIISI",
+            j ? j.created_at : "-",
+            j ? `"${(j.parent_note || "").replace(/"/g, '""')}"` : "-"
+          ].join(",");
+        });
+        const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `Rekap_7KAIH_SPEROJA_${simulatedServerDate}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        addAudit(currentUser.name, "EXPORT_REPORT_CSV", "Mengunduh laporan rekapitulasi CSV");
+        showToast("Laporan CSV berhasil diunduh!");
+      };
+
+      // Hitung Statistik Murid
+      const studentStats = useMemo(() => {
+        const entries = Object.values(journals).filter(j => j.student_id === "USR-01");
+        const totalJournals = entries.length;
+        const verifiedCount = entries.filter(j => j.parent_verified).length;
+        let totalHabitsChecked = 0;
+        entries.forEach(j => {
+          totalHabitsChecked += Object.values(j.habits).filter(Boolean).length;
+        });
+        const maxPossibleHabits = 13 * 7;
+        const percentage = Math.round((totalHabitsChecked / maxPossibleHabits) * 100);
+        return { totalJournals, verifiedCount, totalHabitsChecked, percentage };
+      }, [journals]);
+
+      // Menu Navigasi Dinamis Berdasarkan Role (Modul 6 UI/UX PRD)
+      const getNavMenus = (role) => {
+        switch (role) {
+          case "MURID":
+            return [
+              { id: "beranda", label: "Beranda", icon: "🏠" },
+              { id: "jurnal", label: "Jurnal Harian", icon: "📝" },
+              { id: "parenting", label: "Parenting", icon: "👨‍👩‍👧" },
+              { id: "rekap", label: "Rekap Saya", icon: "📊" },
+              { id: "profil", label: "Profil", icon: "👤" }
+            ];
+          case "ORANG_TUA":
+            return [
+              { id: "beranda", label: "Beranda", icon: "🏠" },
+              { id: "verifikasi", label: "Jurnal & Verifikasi", icon: "✅" },
+              { id: "parenting", label: "Parenting SPEROJA", icon: "💛" },
+              { id: "profil", label: "Profil", icon: "👤" }
+            ];
+          case "WALI_KELAS":
+          case "WAKA_KURIKULUM":
+          case "KEPALA_SEKOLAH":
+            return [
+              { id: "beranda", label: "Dashboard Sekolah", icon: "🏫" },
+              { id: "monitoring", label: "Monitoring Murid", icon: "📋" },
+              { id: "laporan", label: "Laporan & Ekspor", icon: "📥" },
+              { id: "parenting", label: "Materi Parenting", icon: "📖" }
+            ];
+          case "SUPER_ADMIN":
+            return [
+              { id: "beranda", label: "Dashboard Admin", icon: "⚙️" },
+              { id: "monitoring", label: "Data Murid & Jurnal", icon: "👥" },
+              { id: "laporan", label: "Laporan & Ekspor", icon: "📥" },
+              { id: "audit", label: "Audit Log", icon: "🛡️" },
+              { id: "kode", label: "Kode Backend & Proxy", icon: "💻" }
+            ];
+          default:
+            return [];
+        }
+      };
+
+      // =======================================================================
+      // TAMPILAN HALAMAN LOGIN (MODUL 1 PRD)
+      // =======================================================================
+      if (!currentUser) {
+        return (
+          <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-blue-700 flex flex-col justify-center items-center p-4">
+            <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl overflow-hidden">
+              {/* Header Sekolah */}
+              <div className="bg-blue-700 p-6 text-center text-white relative">
+                <div className="w-16 h-16 bg-white text-blue-800 rounded-2xl mx-auto flex items-center justify-center font-extrabold text-2xl shadow-md mb-3">
+                  S2J
+                </div>
+                <span className="inline-block px-3 py-1 bg-blue-600/80 rounded-full text-xs font-semibold tracking-wider uppercase mb-1">
+                  SMP Negeri 2 Jaten
+                </span>
+                <h1 className="text-xl font-extrabold tracking-tight">LMS ANAK HEBAT SPEROJA</h1>
+                <p className="text-blue-100 text-xs mt-1">Program 7 Kebiasaan Anak Indonesia Hebat • 21 Des 2026 – 2 Jan 2027</p>
+              </div>
+
+              <div className="p-6">
+                {loginError && (
+                  <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl font-medium">
+                    ⚠️ {loginError}
+                  </div>
+                )}
+
+                <form onSubmit={handleLogin} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Username / NISN</label>
+                    <input
+                      type="text"
+                      value={loginUsername}
+                      onChange={e => setLoginUsername(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-sm outline-none"
+                      placeholder="Masukkan NISN atau Username"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Password / PIN</label>
+                    <input
+                      type="password"
+                      value={loginPin}
+                      onChange={e => setLoginPin(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-sm outline-none"
+                      placeholder="••••"
+                      required
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl shadow-md transition text-sm"
+                  >
+                    Masuk ke LMS SPEROJA
+                  </button>
+                </form>
+
+                {/* Pemilih Akun Demo Cepat untuk Pengujian 6 Role */}
+                <div className="mt-6 pt-5 border-t border-slate-200">
+                  <p className="text-xs font-bold text-slate-500 uppercase mb-2.5 text-center">
+                    Akun Uji Coba Role (Klik untuk isi otomatis)
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {DEMO_USERS.map(u => (
+                      <button
+                        key={u.id}
+                        type="button"
+                        onClick={() => { setLoginUsername(u.username); setLoginPin(u.pin); setLoginError(""); }}
+                        className={`text-left p-2 rounded-lg border text-xs transition ${
+                          loginUsername === u.username ? "border-blue-600 bg-blue-50 text-blue-900 font-semibold" : "border-slate-200 hover:bg-slate-50 text-slate-600"
+                        }`}
+                      >
+                        <div className="font-bold truncate">{u.role.replace("_", " ")}</div>
+                        <div className="text-[11px] truncate opacity-80">{u.name}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p className="text-blue-200 text-xs mt-4 text-center">
+              Sistem Terproteksi • Zona Waktu Server: Asia/Jakarta (WIB)
+            </p>
+          </div>
+        );
+      }
+
+      // =======================================================================
+      // TAMPILAN UTAMA SETELAH LOGIN
+      // =======================================================================
+      const navMenus = getNavMenus(currentUser.role);
+      const currentLock = getLockStatus(selectedJournalDate, simulatedServerDate);
+      const activeAgenda = PROGRAM_DATES.find(d => d.date === simulatedServerDate) || PROGRAM_DATES[0];
+
+      return (
+        <div className="min-h-screen flex flex-col bg-slate-50">
+          {/* TOAST NOTIFICATION */}
+          {toast && (
+            <div className={`fixed bottom-20 md:bottom-6 right-4 z-50 px-4 py-3 rounded-xl shadow-xl text-white text-sm font-semibold flex items-center gap-2 transition-all ${
+              toast.type === "error" ? "bg-red-600" : "bg-emerald-600"
+            }`}>
+              <span>{toast.type === "error" ? "⛔" : "✅"}</span>
+              <span>{toast.message}</span>
+            </div>
+          )}
+
+          {/* SIMULATOR TANGGAL SERVER WIB (BANNER PENGUJIAN MODUL 4 PRD) */}
+          <div className="bg-slate-900 text-white px-4 py-2 text-xs no-print">
+            <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span className="font-semibold text-slate-300">Simulasi Jam Server Apps Script (Asia/Jakarta):</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={simulatedServerDate}
+                  onChange={(e) => {
+                    setSimulatedServerDate(e.target.value);
+                    if (e.target.value >= "2026-12-21" && e.target.value <= "2027-01-02") {
+                      setSelectedJournalDate(e.target.value);
+                    }
+                  }}
+                  className="bg-slate-800 border border-slate-700 text-amber-300 font-bold rounded-lg px-2.5 py-1 text-xs outline-none"
+                >
+                  <option value="2026-12-20">20 Des 2026 (Pra-Program - Semua Terkunci)</option>
+                  {PROGRAM_DATES.map(d => (
+                    <option key={d.date} value={d.date}>Hari ke-{d.day}: {d.label} (Aktif)</option>
+                  ))}
+                  <option value="2027-01-03">3 Jan 2027 (Pasca-Program - Semua Read-Only)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* HEADER / NAVBAR ATAS */}
+          <header className="bg-blue-700 text-white shadow-md sticky top-0 z-30 no-print">
+            <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-white text-blue-800 rounded-xl flex items-center justify-center font-extrabold text-base shadow">
+                  S2J
+                </div>
+                <div>
+                  <h1 className="font-extrabold text-sm md:text-base leading-tight">LMS ANAK HEBAT SPEROJA</h1>
+                  <p className="text-[11px] text-blue-200">SMP Negeri 2 Jaten • {currentUser.role.replace("_", " ")}</p>
+                </div>
+              </div>
+
+              {/* Desktop Menu */}
+              <nav className="hidden md:flex items-center gap-1">
+                {navMenus.map(m => (
+                  <button
+                    key={m.id}
+                    onClick={() => setActiveTab(m.id)}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                      activeTab === m.id ? "bg-white text-blue-800 shadow-sm" : "text-blue-100 hover:bg-blue-600"
+                    }`}
+                  >
+                    <span>{m.icon}</span>
+                    <span>{m.label}</span>
+                  </button>
+                ))}
+              </nav>
+
+              <div className="flex items-center gap-2">
+                <div className="hidden sm:block text-right mr-1">
+                  <div className="text-xs font-bold">{currentUser.name}</div>
+                  <div className="text-[10px] text-blue-200">{currentUser.classId ? `Kelas ${currentUser.classId}` : currentUser.nip || currentUser.relation}</div>
+                </div>
+                <button
+                  onClick={() => setCurrentUser(null)}
+                  className="bg-blue-800 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition"
+                >
+                  Keluar
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* KONTEN UTAMA */}
+          <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 pb-24 md:pb-8">
+            
+            {/* ===============================================================
+                TAB: BERANDA (MENYESUAIKAN ROLE PENGGUNA)
+               =============================================================== */}
+            {activeTab === "beranda" && (
+              <div className="space-y-6">
+                {/* Banner Sapaan & Tanggal Server */}
+                <div className="bg-gradient-to-r from-blue-700 to-blue-600 rounded-2xl p-6 text-white shadow-lg">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                      <span className="inline-block px-3 py-1 bg-white/20 rounded-full text-xs font-semibold mb-2">
+                        📅 Tanggal Server WIB: {simulatedServerDate}
+                      </span>
+                      <h2 className="text-xl md:text-2xl font-extrabold">
+                        Halo, {currentUser.name}! 👋
+                      </h2>
+                      <p className="text-blue-100 text-sm mt-1">
+                        {currentUser.role === "MURID" && `Kelas ${currentUser.classId} • Wali Kelas: ${currentUser.waliKelas}`}
+                        {currentUser.role === "ORANG_TUA" && `Pendamping Murid: Arjuna Pratama (Kelas VIII-A)`}
+                        {["WALI_KELAS", "WAKA_KURIKULUM", "KEPALA_SEKOLAH", "SUPER_ADMIN"].includes(currentUser.role) &&
+                          "Dashboard Monitoring Program 7 Kebiasaan Anak Indonesia Hebat (21 Des 2026 – 2 Jan 2027)"}
+                      </p>
+                    </div>
+                    <div className="bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl p-3.5 max-w-xs">
+                      <div className="text-[11px] uppercase tracking-wider text-blue-200 font-bold">Tantangan Keluarga Hari Ini</div>
+                      <div className="text-sm font-bold mt-0.5">"{activeAgenda.challenge}"</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* KONTEN KHUSUS MURID & ORANG TUA DI BERANDA */}
+                {(currentUser.role === "MURID" || currentUser.role === "ORANG_TUA") && (
+                  <>
+                    {/* Kartu Statistik Ringkas */}
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div className="text-xs text-slate-500 font-semibold">Jurnal Terisi</div>
+                        <div className="text-2xl font-extrabold text-blue-700 mt-1">{studentStats.totalJournals} <span className="text-xs font-normal text-slate-400">/ 13 hari</span></div>
+                      </div>
+                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div className="text-xs text-slate-500 font-semibold">Terverifikasi Ortu</div>
+                        <div className="text-2xl font-extrabold text-emerald-600 mt-1">{studentStats.verifiedCount} <span className="text-xs font-normal text-slate-400">jurnal</span></div>
+                      </div>
+                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div className="text-xs text-slate-500 font-semibold">Kebiasaan Terlaksana</div>
+                        <div className="text-2xl font-extrabold text-slate-800 mt-1">{studentStats.totalHabitsChecked} <span className="text-xs font-normal text-slate-400">/ 91 poin</span></div>
+                      </div>
+                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div className="text-xs text-slate-500 font-semibold">Capaian Program</div>
+                        <div className="text-2xl font-extrabold text-amber-500 mt-1">{studentStats.percentage}%</div>
+                      </div>
+                    </div>
+
+                    {/* Status Jurnal Hari Ini */}
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                          <h3 className="font-bold text-slate-800 text-base">Status Jurnal Tanggal Berjalan ({simulatedServerDate})</h3>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            {journals[`USR-01_${simulatedServerDate}`]
+                              ? journals[`USR-01_${simulatedServerDate}`].parent_verified
+                                ? "✅ Jurnal hari ini sudah diisi dan telah diverifikasi oleh orang tua."
+                                : "⏳ Jurnal sudah diisi murid, menunggu verifikasi pendampingan orang tua hari ini."
+                              : "📝 Jurnal hari ini belum diisi. Segera lengkapi sebelum pergantian hari pukul 23.59 WIB."}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            setSelectedJournalDate(simulatedServerDate);
+                            setActiveTab(currentUser.role === "MURID" ? "jurnal" : "verifikasi");
+                          }}
+                          className="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow transition shrink-0"
+                        >
+                          {currentUser.role === "MURID" ? "Buka Jurnal Hari Ini →" : "Periksa & Verifikasi →"}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Daftar 7 Kebiasaan Anak Indonesia Hebat */}
+                    <div>
+                      <h3 className="font-bold text-slate-800 text-base mb-3">7 Kebiasaan Anak Indonesia Hebat (7 KAIH)</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        {SEVEN_HABITS.map(h => (
+                          <div key={h.id} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-300 transition">
+                            <div className="text-2xl mb-2">{h.icon}</div>
+                            <div className="font-bold text-sm text-slate-800">{h.title}</div>
+                            <p className="text-xs text-slate-500 mt-1 leading-relaxed">{h.desc}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {/* KONTEN KHUSUS GURU / WAKA / KEPSEK / ADMIN DI BERANDA */}
+                {["WALI_KELAS", "WAKA_KURIKULUM", "KEPALA_SEKOLAH", "SUPER_ADMIN"].includes(currentUser.role) && (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div className="text-xs text-slate-500 font-semibold">Total Murid Terdaftar</div>
+                        <div className="text-2xl font-extrabold text-blue-700 mt-1">
+                          {currentUser.role === "WALI_KELAS" ? "32 Murid (VIII-A)" : "768 Murid"}
+                        </div>
+                      </div>
+                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div className="text-xs text-slate-500 font-semibold">Partisipasi Jurnal Hari Ini</div>
+                        <div className="text-2xl font-extrabold text-emerald-600 mt-1">89.4%</div>
+                      </div>
+                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div className="text-xs text-slate-500 font-semibold">Verifikasi Orang Tua</div>
+                        <div className="text-2xl font-extrabold text-amber-500 mt-1">81.2%</div>
+                      </div>
+                      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div className="text-xs text-slate-500 font-semibold">Rata-Rata 7 KAIH</div>
+                        <div className="text-2xl font-extrabold text-slate-800 mt-1">6.3 / 7</div>
+                      </div>
+                    </div>
+
+                    {/* Grafik Batang Ketercapaian 7 Kebiasaan */}
+                    <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                      <h3 className="font-bold text-slate-800 text-base mb-4">Grafik Ketercapaian 7 Kebiasaan (SMP Negeri 2 Jaten)</h3>
+                      <div className="space-y-3">
+                        {[
+                          { label: "🌅 Bangun Pagi", pct: 92 },
+                          { label: "🙏 Beribadah", pct: 95 },
+                          { label: "🏃 Berolahraga", pct: 78 },
+                          { label: "🥗 Makan Sehat dan Bergizi", pct: 88 },
+                          { label: "📚 Gemar Belajar", pct: 84 },
+                          { label: "🤝 Bermasyarakat", pct: 91 },
+                          { label: "🌙 Tidur Cepat", pct: 76 }
+                        ].map((item, idx) => (
+                          <div key={idx}>
+                            <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                              <span>{item.label}</span>
+                              <span>{item.pct}%</span>
+                            </div>
+                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                              <div className="bg-blue-600 h-full rounded-full" style={{ width: `${item.pct}%` }}></div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ===============================================================
+                TAB: JURNAL HARIAN 7 KAIH (MURID - MODUL 3 & 4 PRD)
+               =============================================================== */}
+            {activeTab === "jurnal" && currentUser.role === "MURID" && (
+              <div className="space-y-5">
+                {/* Selector 13 Hari Program */}
+                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                  <div className="flex items-center justify-between mb-3">
+                    <h2 className="font-extrabold text-slate-800 text-base">Pilih Tanggal Jurnal (13 Hari Libur Semester)</h2>
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${currentLock.color}`}>
+                      {currentLock.label}
+                    </span>
+                  </div>
+                  <div className="flex gap-2 overflow-x-auto pb-2">
+                    {PROGRAM_DATES.map(d => {
+                      const lock = getLockStatus(d.date, simulatedServerDate);
+                      const hasEntry = Boolean(journals[`${currentUser.id}_${d.date}`]);
+                      const isSelected = selectedJournalDate === d.date;
+                      return (
+                        <button
+                          key={d.date}
+                          onClick={() => setSelectedJournalDate(d.date)}
+                          className={`shrink-0 px-3.5 py-2.5 rounded-xl border text-left transition min-w-[125px] ${
+                            isSelected ? "border-blue-700 bg-blue-50 ring-2 ring-blue-200" : "border-slate-200 bg-white hover:bg-slate-50"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-[11px] font-bold">
+                            <span className="text-blue-700">Hari {d.day}</span>
+                            <span>
+                              {lock.status === "LOCKED_FUTURE" ? "🔒" : hasEntry ? "✅" : lock.canEdit ? "✏️" : "📄"}
+                            </span>
+                          </div>
+                          <div className="text-xs font-bold text-slate-800 mt-0.5">{d.date.slice(5)}</div>
+                          <div className="text-[10px] text-slate-500 truncate mt-0.5">
+                            {lock.status === "LOCKED_FUTURE" ? "Terkunci" : hasEntry ? "Terisi" : lock.canEdit ? "Aktif" : "Kosong"}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Peringatan Penguncian Tanggal */}
+                {!currentLock.canEdit && (
+                  <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-3">
+                    <span className="text-lg">🔒</span>
+                    <div>
+                      <div className="font-bold text-sm">Akses Edit Dikunci oleh Sistem Server</div>
+                      <p className="mt-0.5">{currentLock.reason}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Form Jurnal (Jika tanggal mendatang terkunci, sembunyikan form input) */}
+                {currentLock.status === "LOCKED_FUTURE" ? (
+                  <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                    <div className="text-4xl mb-3">⏳</div>
+                    <h3 className="font-extrabold text-slate-800 text-lg">Jurnal Tanggal {selectedJournalDate} Belum Dibuka</h3>
+                    <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
+                      Sesuai aturan LMS SPEROJA, jurnal hanya dapat diisi pada tanggal berjalan berdasarkan waktu server Asia/Jakarta.
+                    </p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSaveJournal} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+                    <div className="border-b border-slate-100 pb-4 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="font-extrabold text-lg text-slate-800">Jurnal Harian 7 KAIH • {selectedJournalDate}</h3>
+                        <p className="text-xs text-blue-700 font-semibold mt-0.5">
+                          Tantangan Hari Ini: {PROGRAM_DATES.find(d => d.date === selectedJournalDate)?.challenge}
+                        </p>
+                      </div>
+                      {journals[`${currentUser.id}_${selectedJournalDate}`]?.parent_verified && (
+                        <span className="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">
+                          ✅ Terverifikasi Orang Tua
+                        </span>
+                      )}
+                    </div>
+
+                    {/* 1. Checklist 7 Kebiasaan */}
+                    <div>
+                      <label className="block text-sm font-extrabold text-slate-800 mb-3">
+                        1. Checklist 7 Kebiasaan Anak Indonesia Hebat
+                      </label>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {SEVEN_HABITS.map(h => (
+                          <label
+                            key={h.id}
+                            className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
+                              formHabits[h.id] ? "bg-emerald-50/70 border-emerald-400" : "bg-slate-50 border-slate-200"
+                            } ${!currentLock.canEdit ? "opacity-80 cursor-not-allowed" : ""}`}
+                          >
+                            <input
+                              type="checkbox"
+                              disabled={!currentLock.canEdit}
+                              checked={!!formHabits[h.id]}
+                              onChange={e => setFormHabits(prev => ({ ...prev, [h.id]: e.target.checked }))}
+                              className="mt-1 w-4 h-4 accent-emerald-600 rounded"
+                            />
+                            <div>
+                              <div className="font-bold text-sm text-slate-800">{h.icon} {h.title}</div>
+                              <div className="text-xs text-slate-500 mt-0.5">{h.desc}</div>
+                            </div>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 2. Catatan Aktivitas */}
+                    <div>
+                      <label className="block text-sm font-extrabold text-slate-800 mb-1.5">
+                        2. Ceritakan Aktivitas Pembiasaanmu Hari Ini *
+                      </label>
+                      <textarea
+                        rows="3"
+                        disabled={!currentLock.canEdit}
+                        value={formActivity}
+                        onChange={e => setFormActivity(e.target.value)}
+                        placeholder="Contoh: Hari ini saya bangun pukul 04.45 WIB, merapikan tempat tidur, salat subuh, dan membantu ibu menyiapkan sarapan..."
+                        className="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 outline-none disabled:bg-slate-100"
+                        required
+                      />
+                    </div>
+
+                    {/* 3. Refleksi Pengalaman */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-extrabold text-slate-800 mb-1.5">
+                          3. Refleksi Pengalaman & Perasaan *
+                        </label>
+                        <textarea
+                          rows="3"
+                          disabled={!currentLock.canEdit}
+                          value={formReflection}
+                          onChange={e => setFormReflection(e.target.value)}
+                          placeholder="Apa yang kamu rasakan setelah melakukan kebiasaan baik hari ini?"
+                          className="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 outline-none disabled:bg-slate-100"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-extrabold text-slate-800 mb-1.5">
+                          4. Hal Baru yang Dipelajari Hari Ini
+                        </label>
+                        <textarea
+                          rows="3"
+                          disabled={!currentLock.canEdit}
+                          value={formLearning}
+                          onChange={e => setFormLearning(e.target.value)}
+                          placeholder="Keterampilan atau pengetahuan baru apa yang kamu dapatkan?"
+                          className="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 outline-none disabled:bg-slate-100"
+                        />
+                      </div>
+                    </div>
+
+                    {/* 5. Unggah Foto Bukti (Opsional) */}
+                    <div>
+                      <label className="block text-sm font-extrabold text-slate-800 mb-1.5">
+                        5. Unggah Foto Bukti Kegiatan (Opsional • Tersimpan Privat di Google Drive Sekolah)
+                      </label>
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={!currentLock.canEdit}
+                          onChange={e => {
+                            if (e.target.files?.[0]) setFormEvidence(e.target.files[0].name);
+                          }}
+                          className="text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                        />
+                        {formEvidence && (
+                          <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg">
+                            📎 {formEvidence}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Tampilkan Catatan Apresiasi Orang Tua jika sudah diverifikasi */}
+                    {journals[`${currentUser.id}_${selectedJournalDate}`]?.parent_note && (
+                      <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <div className="text-xs font-extrabold text-emerald-800 uppercase">💬 Catatan & Apresiasi Orang Tua:</div>
+                        <p className="text-sm text-emerald-900 mt-1 italic">
+                          "{journals[`${currentUser.id}_${selectedJournalDate}`].parent_note}"
+                        </p>
+                        <div className="text-[11px] text-emerald-700 mt-1">
+                          Diverifikasi pada: {journals[`${currentUser.id}_${selectedJournalDate}`].verified_at}
+                        </div>
+                      </div>
+                    )}
+
+                    {currentLock.canEdit && (
+                      <div className="pt-2 flex justify-end">
+                        <button
+                          type="submit"
+                          className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 rounded-xl shadow-md transition text-sm"
+                        >
+                          💾 Simpan Jurnal Hari Ini
+                        </button>
+                      </div>
+                    )}
+                  </form>
+                )}
+              </div>
+            )}
+
+            {/* ===============================================================
+                TAB: VERIFIKASI ORANG TUA (MODUL 6 PRD)
+               =============================================================== */}
+            {activeTab === "verifikasi" && currentUser.role === "ORANG_TUA" && (
+              <div className="space-y-5">
+                {/* Selector Tanggal */}
+                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                  <div className="flex items-center justify-between mb-3">
+                    <h2 className="font-extrabold text-slate-800 text-base">Jurnal Harian Anak: Arjuna Pratama (VIII-A)</h2>
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${currentLock.color}`}>
+                      {currentLock.label}
+                    </span>
+                  </div>
+                  <div className="flex gap-2 overflow-x-auto pb-2">
+                    {PROGRAM_DATES.map(d => {
+                      const j = journals[`USR-01_${d.date}`];
+                      const isSelected = selectedJournalDate === d.date;
+                      return (
+                        <button
+                          key={d.date}
+                          onClick={() => setSelectedJournalDate(d.date)}
+                          className={`shrink-0 px-3.5 py-2 rounded-xl border text-left transition ${
+                            isSelected ? "border-blue-700 bg-blue-50 ring-2 ring-blue-200" : "border-slate-200 bg-white"
+                          }`}
+                        >
+                          <div className="text-[11px] font-bold text-blue-700">Hari {d.day} ({d.date.slice(5)})</div>
+                          <div className="text-[11px] font-semibold mt-0.5">
+                            {!j ? "⚪ Belum diisi" : j.parent_verified ? "✅ Terverifikasi" : "🟡 Menunggu Ortu"}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Detail Jurnal Anak & Form Verifikasi */}
+                {(() => {
+                  const childJournal = journals[`USR-01_${selectedJournalDate}`];
+                  if (!childJournal) {
+                    return (
+                      <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+                        <div className="text-3xl mb-2">📭</div>
+                        <h3 className="font-bold text-slate-800">Belum Ada Jurnal pada Tanggal {selectedJournalDate}</h3>
+                        <p className="text-xs text-slate-500 mt-1">Ananda Arjuna Pratama belum mengisi catatan kegiatan untuk tanggal ini.</p>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                      <div className="flex flex-wrap justify-between items-start gap-2 border-b border-slate-100 pb-4">
+                        <div>
+                          <h3 className="font-extrabold text-lg text-slate-800">Laporan Kegiatan Tanggal {selectedJournalDate}</h3>
+                          <p className="text-xs text-slate-500">Dikirim murid pada: {childJournal.created_at}</p>
+                        </div>
+                        <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                          childJournal.parent_verified ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                        }`}>
+                          {childJournal.parent_verified ? "✅ Sudah Diverifikasi Orang Tua" : "⏳ Menunggu Verifikasi Orang Tua"}
+                        </span>
+                      </div>
+
+                      {/* Ringkasan Checklist */}
+                      <div>
+                        <div className="text-xs font-bold uppercase text-slate-500 mb-2">Checklist 7 Kebiasaan yang Dilaporkan Anak:</div>
+                        <div className="flex flex-wrap gap-2">
+                          {SEVEN_HABITS.map(h => (
+                            <span
+                              key={h.id}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                                childJournal.habits[h.id]
+                                  ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                                  : "bg-slate-100 border-slate-200 text-slate-400 line-through"
+                              }`}
+                            >
+                              {h.icon} {h.title}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl">
+                        <div>
+                          <div className="text-xs font-bold text-slate-500">Catatan Aktivitas Anak:</div>
+                          <p className="text-sm text-slate-800 mt-1">{childJournal.activity_description}</p>
+                        </div>
+                        <div>
+                          <div className="text-xs font-bold text-slate-500">Refleksi & Pembelajaran Anak:</div>
+                          <p className="text-sm text-slate-800 mt-1">{childJournal.reflection}</p>
+                        </div>
+                      </div>
+
+                      {/* Form Verifikasi Orang Tua */}
+                      <form onSubmit={handleParentVerify} className="border-t border-slate-200 pt-5 space-y-4">
+                        <h4 className="font-extrabold text-sm text-blue-800">Form Pendampingan & Verifikasi Orang Tua</h4>
+
+                        {!currentLock.canEdit && (
+                          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+                            ⚠️ Verifikasi hanya dapat dilakukan pada tanggal berjalan ({simulatedServerDate}). Tanggal lain bersifat terkunci/read-only.
+                          </div>
+                        )}
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            Catatan & Apresiasi untuk Ananda:
+                          </label>
+                          <textarea
+                            rows="2"
+                            disabled={!currentLock.canEdit}
+                            value={parentNoteInput}
+                            onChange={e => setParentNoteInput(e.target.value)}
+                            placeholder="Tuliskan pesan penyemangat atau apresiasi atas usaha anak hari ini..."
+                            className="w-full p-3 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-600 disabled:bg-slate-100"
+                          />
+                        </div>
+
+                        <label className="flex items-start gap-2.5 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            disabled={!currentLock.canEdit}
+                            checked={parentConfirmCheck}
+                            onChange={e => setParentConfirmCheck(e.target.checked)}
+                            className="mt-1 w-4 h-4 accent-emerald-600"
+                          />
+                          <span className="text-xs text-slate-700 font-medium">
+                            Saya selaku orang tua/wali menyatakan telah mendampingi, mengamati, dan memeriksa kebenaran kegiatan 7 KAIH putra/putri saya pada hari ini.
+                          </span>
+                        </label>
+
+                        {currentLock.canEdit && (
+                          <button
+                            type="submit"
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow transition"
+                          >
+                            ✅ Konfirmasi & Verifikasi Jurnal Anak
+                          </button>
+                        )}
+                      </form>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {/* ===============================================================
+                TAB: PARENTING SPEROJA (SELALU TERBUKA KAPAN SAJA - MODUL 5 PRD)
+               =============================================================== */}
+            {activeTab === "parenting" && (
+              <div className="space-y-5">
+                <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <span className="px-2.5 py-0.5 bg-blue-700 text-white text-[10px] font-bold rounded-full uppercase">
+                      Akses Terbuka 24 Jam
+                    </span>
+                    <h2 className="text-lg font-extrabold text-blue-950 mt-1">Parenting SPEROJA – Mitra Keluarga</h2>
+                    <p className="text-xs text-blue-800">Panduan pendampingan karakter remaja SMP Negeri 2 Jaten selama liburan.</p>
+                  </div>
+                </div>
+
+                {/* 6 Submenu Parenting */}
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {PARENTING_MODULES.map(pm => (
+                    <button
+                      key={pm.id}
+                      onClick={() => setActiveParentingSub(pm.id)}
+                      className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
+                        activeParentingSub === pm.id
+                          ? "bg-blue-700 text-white shadow"
+                          : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      {pm.title}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Konten Submenu Terpilih */}
+                {(() => {
+                  const mod = PARENTING_MODULES.find(m => m.id === activeParentingSub);
+                  return (
+                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                      <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                        <div>
+                          <h3 className="text-lg font-extrabold text-slate-800">{mod.title}</h3>
+                          <p className="text-xs text-slate-500">{mod.subtitle}</p>
+                        </div>
+                        <span className="px-3 py-1 bg-blue-50 text-blue-700 rounded-lg text-xs font-bold">{mod.badge}</span>
+                      </div>
+
+                      {mod.content && (
+                        <div className="space-y-3">
+                          {mod.content.map((paragraph, i) => (
+                            <div key={i} className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-sm text-slate-700 leading-relaxed">
+                              {paragraph}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {mod.isInteractiveReflection && (
+                        <div className="space-y-3">
+                          <p className="text-xs text-slate-600">
+                            Tuliskan catatan evaluasi orang tua mengenai perkembangan sikap ananda selama mengikuti program 7 KAIH:
+                          </p>
+                          <textarea
+                            rows="4"
+                            value={parentReflectionText}
+                            onChange={e => setParentReflectionText(e.target.value)}
+                            className="w-full p-3 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-600"
+                          />
+                          <button
+                            onClick={() => showToast("Refleksi orang tua berhasil disimpan!")}
+                            className="bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold"
+                          >
+                            Simpan Refleksi Orang Tua
+                          </button>
+                        </div>
+                      )}
+
+                      {mod.isCommitment && (
+                        <div className="p-6 rounded-2xl bg-gradient-to-br from-blue-50 to-emerald-50 border-2 border-blue-200 text-center space-y-4">
+                          <div className="text-3xl">🏅</div>
+                          <h4 className="font-extrabold text-blue-950 text-base">PIAGAM KOMITMEN KELUARGA HEBAT SPEROJA</h4>
+                          <p className="text-xs text-slate-700 max-w-lg mx-auto leading-relaxed">
+                            "Kami berkomitmen mendampingi putra/putri kami di SMP Negeri 2 Jaten untuk membiasakan 7 Kebiasaan Anak Indonesia Hebat dengan penuh kasih sayang, keteladanan, dan komunikasi positif."
+                          </p>
+                          <button
+                            onClick={() => {
+                              setFamilyCommitmentSigned(true);
+                              showToast("Komitmen keluarga telah ditandatangani secara digital!");
+                            }}
+                            className={`px-5 py-2.5 rounded-xl text-xs font-bold ${
+                              familyCommitmentSigned ? "bg-emerald-600 text-white" : "bg-blue-700 text-white"
+                            }`}
+                          >
+                            {familyCommitmentSigned ? "✅ Komitmen Keluarga Aktif & Tercatat" : "Tanda Tangani Komitmen"}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {/* ===============================================================
+                TAB: REKAP SAYA (MURID)
+               =============================================================== */}
+            {activeTab === "rekap" && (
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h2 className="font-extrabold text-lg text-slate-800">Riwayat Jurnal 13 Hari</h2>
+                  <button
+                    onClick={handleExportCSV}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold"
+                  >
+                    📥 Unduh Rekap Saya (CSV)
+                  </button>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-slate-100 text-slate-700 border-b border-slate-200">
+                        <th className="p-3 font-bold">Hari</th>
+                        <th className="p-3 font-bold">Tanggal</th>
+                        <th className="p-3 font-bold">7 Kebiasaan</th>
+                        <th className="p-3 font-bold">Status Verifikasi</th>
+                        <th className="p-3 font-bold">Catatan Orang Tua</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {PROGRAM_DATES.map(d => {
+                        const j = journals[`USR-01_${d.date}`];
+                        const count = j ? Object.values(j.habits).filter(Boolean).length : 0;
+                        return (
+                          <tr key={d.date} className="hover:bg-slate-50">
+                            <td className="p-3 font-bold text-blue-700">Hari {d.day}</td>
+                            <td className="p-3 font-medium">{d.label}</td>
+                            <td className="p-3 font-bold">{j ? `${count} / 7 Kebiasaan` : "-"}</td>
+                            <td className="p-3">
+                              {!j ? (
+                                <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-semibold">Belum Diisi</span>
+                              ) : j.parent_verified ? (
+                                <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">Terverifikasi</span>
+                              ) : (
+                                <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">Menunggu Ortu</span>
+                              )}
+                            </td>
+                            <td className="p-3 text-slate-600 italic">{j?.parent_note || "-"}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* ===============================================================
+                TAB: MONITORING MURID & LAPORAN (GURU / WAKA / KEPSEK / ADMIN)
+               =============================================================== */}
+            {(activeTab === "monitoring" || activeTab === "laporan") && (
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-extrabold text-lg text-slate-800">
+                      {activeTab === "laporan" ? "Laporan & Ekspor Data Program 7 KAIH" : "Monitoring Jurnal & Verifikasi Murid"}
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      {currentUser.role === "WALI_KELAS"
+                        ? `Filter Akses Role: Hanya menampilkan murid kelas binaan (${currentUser.assignedClass})`
+                        : "Menampilkan rekapitulasi seluruh tingkat SMP Negeri 2 Jaten"}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={handleExportCSV}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold"
+                    >
+                      📊 Ekspor Excel / CSV
+                    </button>
+                    <button
+                      onClick={() => window.print()}
+                      className="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-xs font-bold"
+                    >
+                      🖨️ Cetak / Simpan PDF
+                    </button>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-slate-100 text-slate-700 border-b border-slate-200">
+                        <th className="p-3 font-bold">NISN</th>
+                        <th className="p-3 font-bold">Nama Murid</th>
+                        <th className="p-3 font-bold">Kelas</th>
+                        <th className="p-3 font-bold">Orang Tua/Wali</th>
+                        <th className="p-3 font-bold">Jurnal Terisi</th>
+                        <th className="p-3 font-bold">Status Verifikasi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {ALL_STUDENTS_MOCK
+                        .filter(s => currentUser.role !== "WALI_KELAS" || s.classId === currentUser.assignedClass)
+                        .map((stu, idx) => {
+                          const isDemoStudent = stu.id === "USR-01";
+                          const count = isDemoStudent ? studentStats.totalJournals : 11 - idx;
+                          const ver = isDemoStudent ? studentStats.verifiedCount : 10 - idx;
+                          return (
+                            <tr key={stu.id} className="hover:bg-slate-50">
+                              <td className="p-3 font-mono">{stu.nisn}</td>
+                              <td className="p-3 font-bold text-slate-800">{stu.name}</td>
+                              <td className="p-3"><span className="px-2 py-0.5 bg-blue-50 text-blue-700 font-bold rounded">{stu.classId}</span></td>
+                              <td className="p-3">{stu.parentName}</td>
+                              <td className="p-3 font-bold">{count} / 13 Hari</td>
+                              <td className="p-3">
+                                <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">
+                                  {ver} Terverifikasi
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* ===============================================================
+                TAB: PROFIL PENGGUNA
+               =============================================================== */}
+            {activeTab === "profil" && (
+              <div className="max-w-lg mx-auto bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div className="flex items-center gap-4 border-b border-slate-100 pb-4">
+                  <div className="w-14 h-14 rounded-2xl bg-blue-700 text-white flex items-center justify-center font-extrabold text-xl">
+                    {currentUser.name.charAt(0)}
+                  </div>
+                  <div>
+                    <h2 className="font-extrabold text-lg text-slate-800">{currentUser.name}</h2>
+                    <span className="px-2.5 py-0.5 bg-blue-50 text-blue-700 rounded-full text-xs font-bold">
+                      {currentUser.role.replace("_", " ")}
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-2.5 text-xs">
+                  <div className="flex justify-between py-2 border-b border-slate-100">
+                    <span className="text-slate-500">Username / ID Akun</span>
+                    <span className="font-bold text-slate-800">{currentUser.username}</span>
+                  </div>
+                  {currentUser.nisn && (
+                    <div className="flex justify-between py-2 border-b border-slate-100">
+                      <span className="text-slate-500">NISN</span>
+                      <span className="font-bold text-slate-800">{currentUser.nisn}</span>
+                    </div>
+                  )}
+                  {currentUser.classId && (
+                    <div className="flex justify-between py-2 border-b border-slate-100">
+                      <span className="text-slate-500">Kelas & Wali Kelas</span>
+                      <span className="font-bold text-slate-800">{currentUser.classId} ({currentUser.waliKelas})</span>
+                    </div>
+                  )}
+                  {currentUser.phone && (
+                    <div className="flex justify-between py-2 border-b border-slate-100">
+                      <span className="text-slate-500">Nomor HP & Hubungan</span>
+                      <span className="font-bold text-slate-800">{currentUser.phone} ({currentUser.relation})</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between py-2">
+                    <span className="text-slate-500">Institusi</span>
+                    <span className="font-bold text-slate-800">SMP Negeri 2 Jaten</span>
+                  </div>
+                </div>
+
+                {/* Form Ubah Password / PIN (Modul 1 PRD) */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!oldPassInput || newPassInput.length < 4) {
+                      showToast("Password baru minimal 4 karakter.", "error");
+                      return;
+                    }
+                    addAudit(currentUser.name, "CHANGE_PASSWORD", "Memperbarui password/PIN akun");
+                    setOldPassInput("");
+                    setNewPassInput("");
+                    showToast("Password/PIN berhasil diperbarui (tersimpan ter-hash di server)!");
+                  }}
+                  className="pt-4 border-t border-slate-200 space-y-3"
+                >
+                  <h3 className="font-extrabold text-sm text-slate-800">Ubah Password / PIN Akun</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      type="password"
+                      value={oldPassInput}
+                      onChange={e => setOldPassInput(e.target.value)}
+                      placeholder="Password / PIN Lama"
+                      className="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                    <input
+                      type="password"
+                      value={newPassInput}
+                      onChange={e => setNewPassInput(e.target.value)}
+                      placeholder="Password / PIN Baru"
+                      className="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition"
+                  >
+                    Simpan Password Baru
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {/* ===============================================================
+                TAB: AUDIT LOG (SUPER ADMIN)
+               =============================================================== */}
+            {activeTab === "audit" && currentUser.role === "SUPER_ADMIN" && (
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <h2 className="font-extrabold text-lg text-slate-800 mb-1">Audit Log Aktivitas Sistem</h2>
+                <p className="text-xs text-slate-500 mb-4">Mencatat seluruh login, penyimpanan jurnal, verifikasi orang tua, dan percobaan akses ditolak.</p>
+                <div className="space-y-2">
+                  {auditLogs.map(log => (
+                    <div key={log.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap justify-between items-center gap-2 text-xs">
+                      <div>
+                        <span className="font-mono font-bold text-blue-700 mr-2">[{log.action}]</span>
+                        <span className="font-bold text-slate-800">{log.user}</span>
+                        <span className="text-slate-600"> — {log.detail}</span>
+                      </div>
+                      <span className="text-[11px] font-mono text-slate-400">{log.time}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ===============================================================
+                TAB: KODE BACKEND APPS SCRIPT & VERCEL PROXY (SUPER ADMIN)
+               =============================================================== */}
+            {activeTab === "kode" && currentUser.role === "SUPER_ADMIN" && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <h3 className="font-extrabold text-base text-slate-800">1. Google Apps Script Backend (`apps-script/Code.gs`)</h3>
+                      <p className="text-xs text-slate-500">Validasi tanggal server Asia/Jakarta, anti-duplikasi jurnal, dan integrasi Google Sheets.</p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(GAS_CODE_SNIPPET);
+                        setCopiedCode("gas");
+                        showToast("Kode Google Apps Script disalin ke clipboard!");
+                      }}
+                      className="bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold"
+                    >
+                      {copiedCode === "gas" ? "✅ Tersalin" : "📋 Salin Code.gs"}
+                    </button>
+                  </div>
+                  <pre className="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto max-h-80">
+                    {GAS_CODE_SNIPPET}
+                  </pre>
+                </div>
+
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <h3 className="font-extrabold text-base text-slate-800">2. Vercel Server-Side API Proxy (`frontend/app/api/lms/[...path]/route.ts`)</h3>
+                      <p className="text-xs text-slate-500">Mencegah fetch lintas domain langsung dari browser & melindungi GAS_API_SECRET.</p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(VERCEL_PROXY_SNIPPET);
+                        setCopiedCode("vercel");
+                        showToast("Kode Vercel API Proxy disalin ke clipboard!");
+                      }}
+                      className="bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold"
+                    >
+                      {copiedCode === "vercel" ? "✅ Tersalin" : "📋 Salin route.ts"}
+                    </button>
+                  </div>
+                  <pre className="bg-slate-900 text-sky-300 p-4 rounded-xl text-xs overflow-x-auto max-h-72">
+                    {VERCEL_PROXY_SNIPPET}
+                  </pre>
+                </div>
+              </div>
+            )}
+
+          </main>
+
+          {/* BOTTOM NAVIGATION BAR (RESPONSIVE MOBILE-FIRST UNTUK HP MURID & ORTU) */}
+          <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2 z-30 no-print">
+            {navMenus.map(m => (
+              <button
+                key={m.id}
+                onClick={() => setActiveTab(m.id)}
+                className={`flex flex-col items-center px-2 py-1 rounded-lg text-[10px] font-bold ${
+                  activeTab === m.id ? "text-blue-700" : "text-slate-500"
+                }`}
+              >
+                <span className="text-base mb-0.5">{m.icon}</span>
+                <span className="truncate max-w-[68px]">{m.label}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
